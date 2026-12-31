@@ -18,10 +18,15 @@ const bloco = (titulo, v) => v ? `<h3>${titulo}</h3><p class="pre">${esc(v)}</p>
 
 // Cada botão do menu abre uma destas seções
 const SECOES = {
-  historia: ["História", () => bloco("Sobre este instrumento", F.instrumento.historia) + bloco("Inspiração da construção", F.instrumento.inspiracao) || "<p>Ainda não há história registrada.</p>"],
+  historia: ["História", () => {
+    const i = F.instrumento;
+    return bloco("Sobre este instrumento", i.historia) + bloco("Inspiração da construção", i.inspiracao) +
+      bloco("Modelo de inspiração: " + esc(i.modelo), i.modelo_detalhe) || "<p>Ainda não há história registrada.</p>";
+  }],
   dados: ["Dados", () => {
     const i = F.instrumento;
-    return `<h2>Dados do instrumento</h2><dl>${par("Tipo", i.tipo)}${par("Nome/modelo", i.nome)}${par("Nº de série", i.numero_serie)}${par("Fabricante", i.fabricante)}${par("Ano", i.ano)}${par("No ateliê", i.origem === "construido" ? "Construído aqui" : "Atendido aqui")}</dl>${bloco("Materiais", i.materiais)}`;
+    return `<h2>Dados do instrumento</h2><dl>${par("Tipo", i.tipo)}${par("Tamanho", i.tamanho)}${par("Nome", i.nome)}${par("Nº de série", i.numero_serie)}${par("Fabricante", i.fabricante)}${par("Ano", i.ano)}${par("No ateliê", i.origem === "construido" ? "Construído aqui" : "Atendido aqui")}${par("Luthier", i.luthier)}</dl>
+      <h3>Construção</h3><dl>${par("Modelo de inspiração", i.modelo)}${par("Madeiras", i.madeiras)}${par("Verniz", i.verniz)}${par("Cavalete", i.cavalete)}${par("Montagem", i.montagem)}</dl>${bloco("Outros materiais", i.materiais)}`;
   }],
   manutencoes: ["Manutenções", () => `<h2>Histórico de manutenção</h2>` + (F.manutencoes.map(m => `<div class="item"><b>${esc(dataBR(m.data))}</b><p class="pre">${esc(m.servico)}</p>${m.pecas ? `<p class="suave">Peças: ${esc(m.pecas)}</p>` : ""}${m.responsavel ? `<p class="suave">Por ${esc(m.responsavel)}</p>` : ""}</div>`).join("") || "<p>Nenhuma manutenção registrada.</p>")],
   donos: ["Linha do tempo", () => `<h2>Titulares deste instrumento</h2>` + (F.proprietarios.map((d, n) => `<div class="item"><b>${esc(d.nome || "Titular " + (F.proprietarios.length - n))}</b><p class="suave">${esc(dataBR(d.inicio))} até ${d.fim ? esc(dataBR(d.fim)) : "hoje"}</p></div>`).join("") || "<p>Nenhum titular registrado.</p>")],
@@ -87,12 +92,12 @@ function mostrar() {
   const a = F.atelie || {};
   const topo = titulo => `<header class="topo"><small>${esc(a.atelie_nome)}</small><h1>${esc(titulo)}</h1></header>`;
   if (F.situacao === "invalida") { app.innerHTML = '<div class="cartao"><h2>Etiqueta não reconhecida</h2><p>Confira o link ou fale com o ateliê.</p></div>'; return; }
-  if (F.situacao === "livre") { app.innerHTML = topo("Etiqueta nº " + F.numero) + `<div class="cartao"><p>Ainda não há instrumento registrado nesta etiqueta.</p></div><div class="cartao">${contato()}</div>`; $("#vcf").onclick = salvarContato; return; }
+  if (F.situacao === "livre") { app.innerHTML = topo("NFC ID " + F.numero) + `<div class="cartao"><p>Ainda não há instrumento registrado nesta etiqueta.</p></div><div class="cartao">${contato()}</div>`; $("#vcf").onclick = salvarContato; return; }
   const i = F.instrumento, ult = F.manutencoes[0];
   document.title = `${i.tipo} ${i.numero_serie} | ${a.atelie_nome}`;
   app.innerHTML = topo(i.nome || i.tipo) +
     (F.furtado ? '<div class="cartao alerta" role="alert"><h2>Instrumento com registro de furto</h2><p>Se você está com ele, fale com o ateliê.</p></div>' : "") +
-    `<div class="cartao"><p class="suave">${esc(i.tipo)} · nº de série</p><h2>${esc(i.numero_serie)}</h2>
+    `<div class="cartao"><span class="selo">NFC ID ${esc(F.numero)}</span><p class="suave">${esc([i.tipo, i.tamanho.split(" (")[0]].filter(Boolean).join(" "))} · nº de série</p><h2>${esc(i.numero_serie)}</h2>
       <h3>Última manutenção</h3>${ult ? `<p><b>${esc(dataBR(ult.data))}</b></p><p class="pre">${esc(ult.servico)}</p>` : "<p>Nenhuma registrada.</p>"}
       ${btnZap("Agendar manutenção", `Olá! Quero agendar uma manutenção para o ${identidade()}.`)}</div>
     <nav class="menu">${Object.entries(SECOES).map(([k, s]) => `<button data-s="${k}" aria-pressed="false">${s[0]}</button>`).join("")}</nav>

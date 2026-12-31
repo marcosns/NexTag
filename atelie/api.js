@@ -28,3 +28,6 @@ function aviso(msg, erro) {
   clearTimeout(el._t);
   el._t = setTimeout(() => el.className = "", 3500);
 }
+
+// Assinatura no rodapé de todas as páginas
+document.body.insertAdjacentHTML("beforeend", '<footer class="rodape">Desenvolvido por <a href="mailto:3di.printer3d@gmail.com">3DI Printer 3D</a></footer>');
