@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Painel do ateliê</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="painel">
+<div class="fundo"></div><div class="ef esq"></div><div class="ef dir"></div>
+<main class="pagina" id="app"><div class="cartao">Carregando…</div></main>
+<dialog id="confirma"><h2>Tem certeza?</h2><p id="confirmaTxt"></p><div class="linha" style="margin-top:18px;justify-content:flex-end"><button class="btn claro" value="nao">Cancelar</button><button class="btn perigo" value="sim">Sim, confirmar</button></div></dialog>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="atelie.js"></script>
+</body>
+</html>
